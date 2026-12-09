@@ -35,11 +35,11 @@
           <div id="world"></div>
           <div class="cover" id="cover"></div>
           <div class="splash" id="splash">
-            <div class="edition"><span>✦</span> HOLIDAY SURVIVAL RUN</div>
+            <div class="edition"><span>✦</span> GRANDMA’S HOLIDAY FLIGHT</div>
             <h1>
               SLEIGH<small><i></i> OVER THE <i></i></small><em>BAY</em>
             </h1>
-            <p>The sleigh flies itself. Keep Grandma airborne!</p>
+            <p>The sleigh flies itself. Grandma packed snacks. You steer.</p>
             <div class="flight-legend" aria-label="Flight markers">
               <span><i class="marker peril" aria-hidden="true"></i>Dodge hazards</span>
               <span><i class="marker treat" aria-hidden="true"></i>Grab treats</span>
@@ -84,14 +84,24 @@
           <button id="help">Flight guide</button>
         </div>
       </section>
+      <div class="logbook">
+        <section class="postcard" aria-labelledby="map-heading">
+          <div class="postmark" aria-hidden="true">✈</div>
+          <h2 id="map-heading">Over San Francisco</h2>
+          <canvas id="route-map" width="660" height="356" role="img" aria-label="Flight route from Ocean Beach around the Golden Gate, Alcatraz and the downtown waterfront, returning through Golden Gate Park."></canvas>
+          <div class="map-key"><i></i>Flight path <b></b>Sleigh</div>
+        </section>
+        <section class="field-guide">
       <div class="kithead">
-        <h2>FLIGHT KIT</h2>
+        <h2>Grandma’s flight kit</h2>
         <span></span>
       </div>
       <h3 class="kit-label"><i class="marker treat" aria-hidden="true"></i>Collect <small>Fly into green diamonds for a bonus.</small></h3>
       <div id="kit"></div>
       <h3 class="kit-label"><i class="marker peril" aria-hidden="true"></i>Avoid <small>Dodge orange circles. An unshielded hit costs one heart.</small></h3>
       <ul id="hazards"></ul>
+        </section>
+      </div>
       <footer>
         <span>✦ &nbsp; BAY ARCADE</span
         ><a href="https://www.openstreetmap.org/copyright"

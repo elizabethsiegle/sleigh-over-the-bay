@@ -1,3 +1,4 @@
+import { routeStops, showPosition, showRoute } from "./postcard";
 import { goldenGate, bayBridge } from "./bridges";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -49,6 +50,7 @@ export class World {
   rig = new T.Group();
   sled = new T.Group();
   legs: T.Object3D[] = [];
+  private scarf = new T.PlaneGeometry(0.28, 1.85, 1, 12);
   quality = true;
   fog: T.Sprite[] = [];
   private sites: { name: string; anchor: T.Vector3; bounds: T.Box3 }[] = [];
@@ -241,6 +243,45 @@ export class World {
     }
     const sled = this.clone("sleigh");
     this.sled.add(sled);
+    // Knit stripes travel with the fabric as the free end flutters behind Grandma.
+    const wool = new Float32Array(this.scarf.attributes.position.count * 3);
+    for (let i = 0; i < wool.length / 3; i++) {
+      new T.Color(
+        ["#cc3767", "#ffbcaf", "#ee758f"][Math.floor(i / 4) % 3],
+      ).toArray(wool, i * 3);
+    }
+    this.scarf.setAttribute("color", new T.BufferAttribute(wool, 3));
+    (this.scarf.attributes.position as T.BufferAttribute).setUsage(
+      T.DynamicDrawUsage,
+    );
+    const scarf = new T.Mesh(
+      this.scarf,
+      new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }),
+    );
+    scarf.position.set(0.18, 1.69, 0.97);
+    scarf.frustumCulled = false;
+    this.sled.add(scarf);
+    const bulbs = new T.InstancedMesh(
+      new T.SphereGeometry(0.075, 8, 6),
+      new T.MeshBasicMaterial(),
+      14,
+    );
+    for (let i = 0; i < 14; i++) {
+      const j = i % 7;
+      bulbs.setMatrixAt(
+        i,
+        new T.Matrix4().makeTranslation(
+          i < 7 ? -0.93 : 0.93,
+          1.19 - 0.17 * Math.sin((j * Math.PI) / 6),
+          -1.04 + j * 0.41,
+        ),
+      );
+      bulbs.setColorAt(
+        i,
+        new T.Color(["#ffc86b", "#f785a4", "#8fe9cf"][j % 3]),
+      );
+    }
+    this.sled.add(bulbs);
     for (let i = 0; i < 2; i++) {
       const crack = mesh(
         new T.BoxGeometry(0.075, 0.52, 0.035),
@@ -482,33 +523,14 @@ export class World {
   }
   reset(seed: number) {
     const rng = random(seed);
-    const nodes = [
-      [-122.5126, 37.7655],
-      [-122.5118, 37.7714],
-      [-122.5065, 37.7889],
-      [-122.479, 37.818],
-      [-122.457, 37.812],
-      [-122.426, 37.826],
-      [-122.407, 37.804],
-      [-122.3968, 37.793],
-      [-122.374, 37.802],
-      [-122.389, 37.778],
-      [-122.3843, 37.767],
-      [-122.406, 37.779],
-      [-122.4104, 37.793],
-      [-122.4367, 37.7922],
-      [-122.4199, 37.7801],
-      [-122.428, 37.774],
-      [-122.454, 37.759],
-      [-122.4605, 37.7715],
-      [-122.4831, 37.7706],
-      [-122.5031, 37.7634],
-    ];
     this.route = new T.CatmullRomCurve3(
-      nodes.map(([x, y]) => geo(x + (rng() - 0.5) * 0.0016, y, 11 + rng() * 3)),
+      routeStops.map(([x, y]) =>
+        geo(x + (rng() - 0.5) * 0.0016, y, 11 + rng() * 3),
+      ),
       true,
     );
     this.length = this.route.getLength();
+    showRoute(this.route.getSpacedPoints(160));
     this.cameraReady = false;
   }
   pose(d: number, x: number, y: number) {
@@ -532,8 +554,22 @@ export class World {
     storm: boolean,
   ) {
     const { p, dir, side } = this.pose(d, x, y);
+    showPosition(p);
     this.rig.position.copy(p);
     this.rig.lookAt(p.clone().sub(dir));
+    const vertices = this.scarf.attributes.position;
+    for (let i = 0; i < vertices.count; i++) {
+      const u = Math.floor(i / 2) / 12,
+        side = i % 2 ? 1 : -1;
+      const wave = t * (3.8 + speed * 0.06) - u * 6.8;
+      vertices.setXYZ(
+        i,
+        side * 0.13 + u * (0.35 + bank * 0.58 + 0.24 * Math.sin(wave)),
+        u * (0.12 + 0.23 * Math.cos(wave)) + side * 0.04 * u,
+        u * 1.85,
+      );
+    }
+    vertices.needsUpdate = true;
     this.sled.rotation.z = -bank * 0.3 + (hp === 1 ? 0.1 : 0);
     this.sled.rotation.x = 0.035 * Math.sin(t * 3);
     this.sled.position.y = 0.11 * Math.sin(t * 4);

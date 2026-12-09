@@ -707,3 +707,43 @@ footer a {
 html {
   scroll-padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px));
 }
+
+/* A flight log with a souvenir map and two clearly marked kit compartments. */
+.logbook {display:grid;grid-template-columns:minmax(260px,.8fr) minmax(0,1.6fr);align-items:start;gap:24px;margin-top:30px}
+.postcard {position:relative;overflow:hidden;padding:18px 15px 13px;background:#ffedcc;border:5px solid transparent;border-image:repeating-linear-gradient(130deg,#bb5367 0 10px,#f9e6c9 10px 17px,#609096 17px 27px,#f9e6c9 27px 34px) 5;color:#423747;box-shadow:0 5px #100e19}
+.postcard h2,.field-guide h2 {font:bold clamp(22px,2.1vw,30px)/1.12 Georgia,serif;letter-spacing:-.035em}
+.postcard h2 {font-style:italic;padding-right:35px;margin:0 0 13px}
+.postmark {position:absolute;right:12px;top:7px;border:3px double #a26b64;border-radius:50%;color:#9a5f5f;font-size:21px;text-align:center;width:32px;height:32px;transform:rotate(-16deg)}
+#route-map {width:100%;height:auto;display:block;border:1px solid #aeaa8e;border-radius:2px}
+.map-key {display:flex;align-items:center;gap:7px;margin:10px 0 0;font:bold 12px/1.3 "Trebuchet MS",sans-serif}
+.map-key i {width:23px;border-top:2px dashed #91445a}.map-key b {width:9px;height:9px;margin-left:8px;background:#d64660;border-radius:50%}
+.field-guide .kithead {margin:0}.field-guide .kit-label {margin:14px 0 8px}.field-guide .kit-label small {font-size:12px}
+.field-guide #kit {gap:6px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.field-guide .item {display:grid;align-content:start;justify-items:start;gap:6px;padding:10px;background:linear-gradient(135deg,#302535,#211b2d);border-color:#544352}
+.field-guide .item strong {font:bold 15px/1.2 "Trebuchet MS",sans-serif}.field-guide .item small {font-size:12px}
+.field-guide #hazards {grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:2px 12px}.field-guide #hazards li {font-size:12px}.field-guide #hazards img {width:35px;height:35px}
+body {background:radial-gradient(ellipse at 75% 20%,#38233966,transparent 55%),#14111f}
+.edition {color:#c1f5d9}.controls {background:linear-gradient(#2b2336,#201a2b)}
+#quip:not(:empty) {left:14px;bottom:14px;max-width:min(68%,330px);transform:none;padding:10px 13px 10px 51px;text-align:left;background:#fff0d4;border:2px solid #563e52;box-shadow:2px 3px #392540;border-radius:12px 12px 12px 3px;font:italic bold 15px/1.2 Georgia,serif}
+#quip:not(:empty)::before {content:"";position:absolute;left:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;background:var(--granny) center/contain no-repeat;image-rendering:pixelated}
+@media(pointer:coarse){#quip:not(:empty){bottom:61px}}
+@media(max-width:900px){.logbook{grid-template-columns:1fr 1.4fr;gap:14px}.field-guide #kit{grid-template-columns:1fr 1fr}}
+@media(max-width:660px){.logbook{display:flex;flex-direction:column;gap:18px}.field-guide{order:-1;width:100%}.postcard{width:100%}.field-guide .item{display:flex;align-items:center}.field-guide #hazards{grid-template-columns:1fr 1fr}}
+
+.cover::before {
+  content: "";
+  position: absolute;
+  inset: -64px 0 0;
+  pointer-events: none;
+  opacity: .72;
+  background:
+    radial-gradient(circle at 18px 23px, #fff6cf 0 1.1px, transparent 1.8px) 0 0 / 177px 97px,
+    radial-gradient(circle at 52px 47px, #fff1ea 0 .8px, transparent 1.4px) 0 0 / 123px 81px;
+  mask-image: linear-gradient(90deg, transparent 18%, #000 62%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cover::before {animation: deck-snow 20s linear infinite}
+  @keyframes deck-snow {
+    to {background-position: 177px 97px, 123px 162px}
+  }
+}

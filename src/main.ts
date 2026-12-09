@@ -1,3 +1,4 @@
+import "./postcard";
 import "./style.css";
 import { icon, items, sprite } from "./icons";
 import { hazards } from "./hazards";
@@ -67,6 +68,32 @@ const api = (path: string, opts?: RequestInit) =>
     "/api/" + path + (path.includes("?") ? "&" : "?") + "playerId=" + player,
     { ...opts, signal: AbortSignal.timeout(5000) },
   );
+const grannyPortrait = sprite(
+  [
+    "       dd       ",
+    "     ddddd      ",
+    "    aaaaaaaa    ",
+    "   aaaaaaaaaa   ",
+    "  aaddddddddaa  ",
+    "  ddbbbbbbbbdd  ",
+    "  dbcccbcccb bd ",
+    "  dbcdcbcdcb bd ",
+    "  dbcccbbcccbbd ",
+    "   dbbbbbbbbbd  ",
+    "    bbcbbcbbb   ",
+    "     bbccbbb    ",
+    "    aabbbbaa    ",
+    "   dddaaddddd   ",
+    "  dddddaaddddd  ",
+    "  ddddddaadddd  ",
+  ],
+  ["428570", "f4b591", "443547", "fff0d4"],
+  38,
+);
+$("quip").style.setProperty(
+  "--granny",
+  "url(" + grannyPortrait.toDataURL() + ")",
+);
 const timers: Record<string, number> = {};
 function notify(s: string, quip = false) {
   const key = quip ? "quip" : "toast";
@@ -234,6 +261,7 @@ async function start() {
     $("touch").hidden = !matchMedia("(pointer:coarse)").matches;
     g.world.resize();
     g.start(token?.seed ?? crypto.getRandomValues(new Uint32Array(1))[0]);
+    notify("Seatbelt? I crocheted one.", true);
   } catch (e) {
     console.error(e);
     menu();
@@ -375,7 +403,11 @@ async function board() {
     for (const row of entries) {
       const div = document.createElement("div");
       div.className = "row" + (row.mine ? " mine" : "");
-      for (const value of ["#" + row.rank, row.name + (row.mine ? " · YOU" : ""), fmt(row.score)]) {
+      for (const value of [
+        "#" + row.rank,
+        row.name + (row.mine ? " · YOU" : ""),
+        fmt(row.score),
+      ]) {
         const el = document.createElement("span");
         el.textContent = value;
         div.append(el);

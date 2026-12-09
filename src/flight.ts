@@ -3,7 +3,20 @@ import { World } from "./world";
 import { random, multiplier, distancePoints, closePoints } from "./rules";
 import { tone, music } from "./audio";
 import { hazards } from "./hazards";
-const perils = Object.keys(hazards).filter(id => id !== "inflatable");
+const perils = Object.keys(hazards).filter((id) => id !== "inflatable");
+const snackLines: Record<string, string> = {
+  cookie: "For emergencies. This counts.",
+  cocoa: "My airbag has marshmallows.",
+  mint: "Oh! These are the fast mints.",
+  yarn: "There. Better than the warranty.",
+};
+const collisionLines: Partial<Record<string, string>> = {
+  cake: "I mailed that fruitcake in 1986.",
+  snowman: "Well, he lost his carrot too.",
+  ginger: "The cookies are unionizing.",
+  grid: "Your grandpa wired that one.",
+  present: "Keep the receipt, dear.",
+};
 const pickups = ["cookie", "cocoa", "mint", "yarn"];
 type Entity = {
   id: string;
@@ -66,7 +79,10 @@ export class Flight {
   });
   private pickupMarker = new T.RingGeometry(0.9, 1, 4);
   private pickupMaterial = new T.MeshBasicMaterial({
-    color: "#73f5ab", side: T.DoubleSide, transparent: true, opacity: 0.9,
+    color: "#73f5ab",
+    side: T.DoubleSide,
+    transparent: true,
+    opacity: 0.9,
     depthWrite: false,
   });
   private sparkGeo = new T.BufferGeometry();
@@ -166,7 +182,8 @@ export class Flight {
     const f = this.frame;
     this.wave++;
     const d = this.d + this.speed * 3.2;
-    const id = perils[(this.wave - 1 + (this.seed % perils.length)) % perils.length];
+    const id =
+      perils[(this.wave - 1 + (this.seed % perils.length)) % perils.length];
     const x = this.wave % 3 === 1 ? this.x : (this.rng() - 0.5) * 10,
       y = this.wave % 3 === 1 ? this.y : (this.rng() - 0.5) * 5;
     this.spawn(id, d, x, y);
@@ -264,12 +281,13 @@ export class Flight {
           if (e.id === "yarn") this.hp = Math.min(3, this.hp + 1);
           this.notify(
             {
-              cookie: "+100 COOKIE",
+              cookie: "+" + 100 * m + " COOKIE",
               cocoa: "COCOA SHIELD",
               mint: "PEPPERMINT BOOST",
               yarn: "SLEIGH REPAIRED",
             }[e.id as "cookie"],
           );
+          this.notify(snackLines[e.id], true);
           tone(850, 0.32);
           this.burst(e.o.position, 1);
         } else if (f > this.shield && f > this.immune) {
@@ -277,11 +295,12 @@ export class Flight {
           this.combo = 0;
           this.immune = f + 115;
           this.notify(
-            [
-              "I liked the bus.",
-              "My helmet has a helmet!",
-              "That was my good mitten!",
-            ][this.hp],
+            collisionLines[e.id] ??
+              [
+                "I liked the bus.",
+                "My helmet has a helmet!",
+                "That was my good mitten!",
+              ][this.hp],
             true,
           );
           tone(105, 0.4, "sawtooth");
@@ -293,7 +312,14 @@ export class Flight {
         this.maxCombo = Math.max(this.maxCombo, this.combo);
         this.points += closePoints(this.combo, m);
         this.notify("CLOSE SHAVE ×" + this.combo);
-        this.notify("Threaded it. Where’s my yarn?", true);
+        this.notify(
+          [
+            "Threaded it. Where’s my yarn?",
+            "Didn’t even spill my cocoa.",
+            "Parallel parking paid off.",
+          ][(this.combo - 1) % 3],
+          true,
+        );
         tone(610, 0.14);
       }
       if (e.id === "ornament") this.burst(e.o.position, 1.8);
