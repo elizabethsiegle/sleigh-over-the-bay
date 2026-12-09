@@ -164,8 +164,15 @@ $("help").onclick = () => {
   panel(
     "help",
     "FLIGHT GUIDE",
-    "<p>Steer with the arrows or WASD. Fly past the orange warning rings and collect the four pickups in your flight kit.</p><p>You have three hearts. A close shave earns bonus points. Every third close shave increases your multiplier. Watch for the inflatable crossing each minute.</p><p>Press P or Space to pause and R to restart. Touch arrows and gamepad sticks also steer.</p>",
+    `<p>The sleigh flies forward on its own. Survive longer to score more.</p>
+     <ul class="guide-list">
+       <li><span aria-hidden="true">↔</span><div><b>Steer around trouble</b><br>${matchMedia("(pointer:coarse)").matches ? "Hold the left or right screen arrow. Hold ▲ to climb or ▼ to dive." : "Hold ← or → to steer. Hold ↑ to climb or ↓ to dive. WASD also works."}</div></li>
+       <li><i class="marker peril" aria-hidden="true"></i><div><b>Dodge orange circles</b><br>Each hit costs a heart. Skim past a hazard for bonus points.</div></li>
+       <li><i class="marker treat" aria-hidden="true"></i><div><b>Fly into green diamonds</b><br>Grab cookies for points, cocoa for a shield, mint for speed or yarn for a heart.</div></li>
+     </ul>
+     <button class="primary" id="guide-done">${game?.state === "paused" ? "RESUME FLIGHT" : "GOT IT"}</button>`,
   );
+  $("guide-done").onclick = game?.state === "paused" ? resume : dismiss;
 };
 async function load() {
   if (!ready)

@@ -73,6 +73,11 @@ export class Flight {
     transparent: true,
     opacity: 0.45,
   });
+  private pickupMarker = new T.RingGeometry(0.9, 1, 4);
+  private pickupMaterial = new T.MeshBasicMaterial({
+    color: "#73f5ab", side: T.DoubleSide, transparent: true, opacity: 0.9,
+    depthWrite: false,
+  });
   private sparkGeo = new T.BufferGeometry();
   private sparkMat = new T.PointsMaterial({ color: "#ffd577", size: 0.16 });
   constructor(
@@ -138,7 +143,9 @@ export class Flight {
   }
   spawn(id: string, d: number, x: number, y: number, r = 1.22) {
     const o = this.world.clone(id),
-      warning = new T.Mesh(this.warningGeo, this.warningMat);
+      warning = pickups.includes(id)
+        ? new T.Mesh(this.pickupMarker, this.pickupMaterial)
+        : new T.Mesh(this.warningGeo, this.warningMat);
     const scale = id === "inflatable" ? 2 : 1;
     o.scale.setScalar(scale);
     this.world.scene.add(o, warning);
@@ -235,7 +242,7 @@ export class Flight {
       e.warning.position.copy(p.p);
       e.warning.quaternion.copy(this.world.camera.quaternion);
       e.warning.scale.setScalar(e.r * 1.55);
-      e.warning.visible = dz > 3 && !pickups.includes(e.id);
+      e.warning.visible = dz > 0;
       if (e.id === "cake") {
         e.warning.position.y = 0.85;
         e.warning.rotation.set(-Math.PI / 2, 0, 0);

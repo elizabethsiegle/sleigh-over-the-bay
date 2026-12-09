@@ -312,12 +312,20 @@ button.primary,
 .controls kbd:last-of-type {
   margin-right: 4px;
 }
-#help {
-  width: 21px;
-  height: 21px;
-  padding: 0;
-  border-radius: 50%;
-  margin-left: auto;
+#help { margin-left: auto; padding: 5px 10px; height: auto; }
+.flight-legend { display: flex; align-items: center; gap: 16px; margin-top: 8px; font-size: 14px; font-weight: bold; text-shadow: 1px 1px 4px #170a26; }
+.flight-legend span { display: flex; gap: 7px; align-items: center; }
+.marker { display: inline-block; width: 13px; height: 13px; border: 2px solid; flex: none; }
+.marker.peril { color: #ffab7a; border-radius: 50%; }
+.marker.treat { color: #78efb0; transform: rotate(45deg) scale(.83); }
+.guide-list { padding: 0; margin: 16px 0 20px; list-style: none; display: grid; gap: 13px; }
+.guide-list li { display: grid; grid-template-columns: 19px 1fr; align-items: baseline; gap: 10px; font-size: 14px; line-height: 1.4; color: #d9cede; }
+.guide-list b { color: #fff2d7; }
+#panel:has(.guide-list) { width: min(400px, 92%); }
+.controls .touch-hint { display: none; }
+@media (pointer:coarse) {
+  .controls .key-hint { display:none; }
+  .controls .touch-hint { display:block; flex:1; font-size:12px; }
 }
 .kithead {
   gap: 15px;
