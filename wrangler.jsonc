@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sleigh-over-the-bay",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-08",
+  "assets": { "directory": "./dist", "run_worker_first": ["/api/*"] },
+  "durable_objects": {
+    "bindings": [{ "name": "BOARD", "class_name": "Leaderboard" }],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Leaderboard"] }],
+  "observability": { "enabled": true },
+}

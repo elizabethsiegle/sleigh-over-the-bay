@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#141024" />
+    <link rel="icon" href="/assets/snowflake.png" />
+    <title>Sleigh Over the Bay · Bay Arcade</title>
+  </head>
+  <body>
+    <header>
+      <div class="navwrap">
+        <a class="brand" href="./"
+          ><span id="logo"></span>BAY<span>ARCADE</span></a
+        >
+        <div class="utilities">
+          <button id="sound" class="tool"></button
+          ><button
+            id="settings"
+            class="tool square"
+            aria-label="Game settings"
+          ></button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="status">
+        <span class="deck"><i></i> FLIGHT DECK</span
+        ><span class="best"
+          ><b>★</b> PERSONAL BEST <strong id="best">000000</strong></span
+        >
+      </div>
+      <section class="cabinet">
+        <div class="screen" id="screen">
+          <div id="world"></div>
+          <div class="cover" id="cover"></div>
+          <div class="splash" id="splash">
+            <div class="edition"><span>✦</span> HOLIDAY SURVIVAL RUN</div>
+            <h1>
+              SLEIGH<small><i></i> OVER THE <i></i></small><em>BAY</em>
+            </h1>
+            <p>
+              Dodge festive chaos over San Francisco.<br />Grandma’s hanging on
+              for dear life.
+            </p>
+            <div class="actions">
+              <button class="primary" id="start">▶ START RUN</button
+              ><button class="secondary" id="board">Leaderboard</button>
+            </div>
+          </div>
+          <div id="hud" hidden>
+            <div><small>SCORE</small><strong id="score">000000</strong></div>
+            <div id="mult"></div>
+            <div id="health"></div>
+            <button aria-label="Pause flight" id="pause">Ⅱ</button>
+          </div>
+          <div id="toast"></div>
+          <div id="quip"></div>
+          <div id="touch" hidden>
+            <button data-bit="1">◀</button><button data-bit="2">▶</button
+            ><button data-bit="4">▲</button><button data-bit="8">▼</button>
+          </div>
+          <div class="location" id="location">
+            <span>⌖</span> SAN FRANCISCO, CA
+          </div>
+          <div id="overlay" hidden>
+            <div
+              class="panel"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="panel-title"
+              id="panel"
+            ></div>
+          </div>
+        </div>
+        <div class="controls">
+          <span class="controltitle">CONTROLS</span
+          ><span><kbd>←</kbd><kbd>→</kbd> Steer</span
+          ><span><kbd>↑</kbd><kbd>↓</kbd> Climb / dive</span
+          ><span><kbd>P</kbd> Pause</span><span><kbd>R</kbd> Restart</span
+          ><button id="help" aria-label="Flight guide">?</button>
+        </div>
+      </section>
+      <div class="kithead">
+        <h2>FLIGHT KIT</h2>
+        <span></span><small>IN-FLIGHT PICKUPS</small>
+      </div>
+      <div id="kit"></div>
+      <footer>
+        <span>✦ &nbsp; BAY ARCADE</span
+        ><a href="https://www.openstreetmap.org/copyright"
+          >Map data © OpenStreetMap contributors</a
+        >
+      </footer>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
