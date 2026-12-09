@@ -225,13 +225,14 @@ finish("inflatable")
 # Landmark models, their local bases at sea level. Towers and suspension spans share scale.
 def bridge(name, c):
     box(0, 5, 0, 3, 0.42, 76, c)
-    for side in [-1, 1]:
+    for side in ([-1, 1] if name == "goldengate" else []):
         approach = box(0, 2.95, side * 48, 3, 0.42, 20.45, c)
         approach.rotation_euler.x = side * math.atan2(4.1, 20)
         for distance in [39, 44, 49, 54]:
             deck_height = 5 - (distance - 38) * 0.205
             box(0, deck_height / 2, side * distance, 2.2, deck_height, 0.65, c)
-    for z in [-19, 19]:
+    span = 26 if name == "goldengate" else 19
+    for z in [-span, span]:
         for x in [-1.9, 1.9]:
             box(x, 8, z, 0.72, 16, 0.92, c)
             box(x, 13, z, 0.84, 4, 0.99, c)
@@ -241,7 +242,8 @@ def bridge(name, c):
         last = None
         for i in range(77):
             z = i - 38
-            y = 6 + 9 * (min(abs(z + 19), abs(z - 19)) / 19 - 1) ** 2
+            ratio = abs(z) / span if abs(z) < span else (38 - abs(z)) / (38 - span)
+            y = 6 + 9 * ratio**2
             if last:
                 rod(last, (x, y, z), 0.064, c)
             if i % 2 == 0:
