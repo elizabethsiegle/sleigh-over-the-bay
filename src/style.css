@@ -677,3 +677,33 @@ footer a {
 .landmark-pin::before,.landmark-pin::after { content:""; position:absolute; left:50%; background:#ffe3a0; }
 .landmark-pin::before { top:100%; width:1px; height:15px; }
 .landmark-pin::after { top:calc(100% + 13px); width:5px; height:5px; border-radius:50%; transform:translateX(-2px); }
+
+.session-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: #191424;
+  border-top: 1px solid #4b4057;
+}
+
+.session-bar a {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  color: #ffda91;
+  font-size: .875rem;
+  font-weight: bold;
+  text-underline-offset: .2em;
+}
+
+.session-bar a:focus-visible {
+  outline-offset: -3px;
+}
+
+html {
+  scroll-padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px));
+}
