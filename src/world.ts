@@ -309,6 +309,7 @@ export class World {
     this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass());
     new ResizeObserver(() => this.resize()).observe(host);
+    r.domElement.addEventListener("webglcontextrestored", () => this.resize());
     this.resize();
   }
   dots(pos: number[], color: string, size: number) {
@@ -325,15 +326,15 @@ export class World {
     const w = this.host.clientWidth,
       h = this.host.clientHeight;
     if (!w || !h) return;
-    this.renderer.setPixelRatio(
-      Math.min(devicePixelRatio, this.quality ? 1.5 : 1),
-    );
-    this.renderer.setSize(w, h);
-    this.composer.setPixelRatio(this.renderer.getPixelRatio());
+    const ratio = Math.min(devicePixelRatio, this.quality ? 1.5 : 1);
+    this.renderer.setDrawingBufferSize(w, h, ratio);
+    this.composer.setPixelRatio(ratio);
     this.composer.setSize(w, h);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.renderer.shadowMap.enabled = this.quality;
+    // Resizing clears the drawing buffer even when the flight clock is paused.
+    if (this.cameraReady) this.renderFrame();
   }
   async load() {
     const draco = new DRACOLoader().setDecoderPath("/assets/draco/");
@@ -634,6 +635,9 @@ export class World {
       const q = geo(lon, lat);
       if (Math.hypot(q.x - p.x, q.z - p.z) < 18) this.landmark = label;
     }
+    this.renderFrame();
+  }
+  private renderFrame() {
     if (this.quality) this.composer.render();
     else this.renderer.render(this.scene, this.camera);
   }
