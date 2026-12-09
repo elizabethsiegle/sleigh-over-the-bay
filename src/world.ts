@@ -20,7 +20,7 @@ const marks: [string, string, number, number][] = [
   ["alcatraz", "Alcatraz", -122.423, 37.8267],
   ["palace", "Palace of Fine Arts", -122.448, 37.8029],
   ["oracle", "Oracle Park", -122.3893, 37.7786],
-  ["grace", "Grace Cathedral", -122.4135, 37.7920],
+  ["grace", "Grace Cathedral", -122.4135, 37.792],
   ["ggpark", "Golden Gate Park", -122.4826, 37.7694],
   ["oceanbeach", "Ocean Beach", -122.5114, 37.7655],
   ["landsend", "Lands End", -122.5054, 37.7881],
@@ -37,31 +37,52 @@ const hills = [
   [-122.4058, 37.802, 3.3, 11],
   [-122.468, 37.799, 4.2, 34],
 ];
+const relief = hills.map(([lon, lat, height, radius]) => ({
+  center: geo(lon, lat),
+  height,
+  radius,
+}));
 function ground(x: number, z: number) {
   return (
     0.65 +
-    hills.reduce((h, [lon, lat, height, r]) => {
-      const p = geo(lon, lat);
-      return (
-        h + height * Math.exp(-((p.x - x) ** 2 + (p.z - z) ** 2) / (r * r))
-      );
-    }, 0)
+    relief.reduce(
+      (sum, { center, height, radius }) =>
+        sum +
+        height *
+          Math.exp(-((center.x - x) ** 2 + (center.z - z) ** 2) / radius ** 2),
+      0,
+    )
   );
 }
 const coast = [
   [-122.512, 37.705],
-  [-122.514, 37.777],
-  [-122.506, 37.783],
-  [-122.491, 37.788],
+  [-122.512, 37.755],
+  [-122.5124, 37.7738],
+  [-122.5153, 37.7786],
+  [-122.5142, 37.7815],
+  [-122.5093, 37.7846],
+  [-122.5074, 37.7873],
+  [-122.5044, 37.7892],
+  [-122.4995, 37.7886],
+  [-122.4958, 37.7874],
+  [-122.4904, 37.7894],
   [-122.478, 37.811],
   [-122.462, 37.805],
   [-122.445, 37.806],
   [-122.431, 37.805],
   [-122.416, 37.809],
   [-122.407, 37.809],
-  [-122.395, 37.801],
+  [-122.401, 37.8055],
+  [-122.3984, 37.802],
+  [-122.3949, 37.7984],
+  [-122.3924, 37.7952],
   [-122.389, 37.79],
-  [-122.387, 37.777],
+  [-122.3864, 37.7861],
+  [-122.3889, 37.7794],
+  [-122.3868, 37.7777],
+  [-122.3881, 37.7758],
+  [-122.3848, 37.7729],
+  [-122.3849, 37.7681],
   [-122.382, 37.766],
   [-122.376, 37.71],
 ];
@@ -74,11 +95,29 @@ function patch(
   mat: T.Material,
   h: (x: number, z: number) => number,
 ) {
-  const ring = points.map(([x, z]) => new T.Vector2(x, z)),
-    verts = ring.flatMap((p) => [p.x, h(p.x, p.y), p.y]);
+  const ring = points.map(([x, z]) => new T.Vector2(x, z));
+  const verts: number[] = [];
+  function face(a: T.Vector2, b: T.Vector2, c: T.Vector2) {
+    if (
+      Math.max(
+        a.distanceToSquared(b),
+        b.distanceToSquared(c),
+        c.distanceToSquared(a),
+      ) > 100
+    ) {
+      const ab = a.clone().lerp(b, 0.5),
+        bc = b.clone().lerp(c, 0.5),
+        ca = c.clone().lerp(a, 0.5);
+      face(a, ab, ca);
+      face(ab, b, bc);
+      face(ca, bc, c);
+      face(ab, bc, ca);
+    } else for (const v of [a, b, c]) verts.push(v.x, h(v.x, v.y), v.y);
+  }
+  for (const [a, b, c] of T.ShapeUtils.triangulateShape(ring, []))
+    face(ring[c], ring[b], ring[a]);
   const g = new T.BufferGeometry();
   g.setAttribute("position", new T.Float32BufferAttribute(verts, 3));
-  g.setIndex(T.ShapeUtils.triangulateShape(ring, []).flat().reverse());
   g.computeVertexNormals();
   return mesh(g, mat);
 }
@@ -97,7 +136,10 @@ export class World {
   legs: T.Object3D[] = [];
   quality = true;
   fog: T.Sprite[] = [];
-  landmark = "Ocean Beach";
+  private sites: { name: string; anchor: T.Vector3; bounds: T.Box3 }[] = [];
+  private landmarkPin = document.createElement("span");
+  private activeSite = "";
+  private projected = new T.Vector3();
   route!: T.CatmullRomCurve3;
   length = 1;
   stars: T.Points;
@@ -110,7 +152,9 @@ export class World {
     const r = this.renderer;
     r.toneMapping = T.ACESFilmicToneMapping;
     r.shadowMap.type = T.PCFSoftShadowMap;
-    host.append(r.domElement);
+    this.landmarkPin.className = "landmark-pin";
+    this.landmarkPin.hidden = true;
+    host.append(r.domElement, this.landmarkPin);
     this.scene.fog = new T.FogExp2("#b790b6", 0.0028);
     this.scene.add(new T.HemisphereLight("#ffdfeb", "#957295", 2.35));
     const sun = new T.DirectionalLight("#ffd3a1", 2.5);
@@ -158,8 +202,7 @@ export class World {
       uniforms: { t: { value: 0 } },
       vertexShader:
         "varying vec3 v;void main(){v=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(v,1.);}",
-      fragmentShader:
-        `varying vec3 v;
+      fragmentShader: `varying vec3 v;
         uniform float t;
         void main() {
           float d = length(v-cameraPosition);
@@ -169,7 +212,7 @@ export class World {
             * (1. - smoothstep(.45, 2.6, footprint));
           float lane = pow(.5 + .5 * sin(v.x * .085 + v.z * .025), 3.);
           vec3 water = mix(vec3(.025,.032,.12), vec3(.50,.21,.31),
-            reflection * lane * .55 * (1. - smoothstep(60.,220.,d)));
+            reflection * lane * (.16 + .26 * smoothstep(.2,.9,sin(v.x*.55+sin(v.z*.28)+t*.35))) * (1. - smoothstep(60.,220.,d)));
           gl_FragColor = vec4(mix(water,vec3(.42,.16,.29),smoothstep(100.,850.,d)*.85),1.);
         }`,
     });
@@ -187,17 +230,10 @@ export class World {
         return [p.x, p.z];
       }),
       soil,
-      () => 0.64,
+      ground,
     );
     land.receiveShadow = true;
     this.scene.add(land);
-    for (const [lon, lat, h, radius] of hills) {
-      const p = geo(lon, lat),
-        hill = mesh(new T.SphereGeometry(1, 24, 12), soil);
-      hill.position.set(p.x, -0.8, p.z);
-      hill.scale.set(radius, h + 1.4, radius * 0.88);
-      this.scene.add(hill);
-    }
     // A radial mesh follows each island's shoreline. The same height function
     // places the coastal woodland on its ridges.
     const trees: T.Matrix4[] = [];
@@ -268,6 +304,38 @@ export class World {
     );
     trees.forEach((m, i) => grove.setMatrixAt(i, m));
     this.scene.add(grove);
+    // Finger piers trace the Embarcadero between the Ferry Building and Fisherman's Wharf.
+    const piles: T.Matrix4[] = [],
+      decks: T.Matrix4[] = [];
+    const pierRoof = new T.MeshLambertMaterial({ color: "#927c76" });
+    const pierDeck = new T.MeshLambertMaterial({ color: "#b29b83" });
+    for (let i = 0; i < 12; i++) {
+      const u = i / 11,
+        origin = geo(-122.3942 - 0.0104 * u, 37.7975 + 0.0096 * u);
+      const dir = vec(0.78, 0, -0.63).normalize(),
+        length = 3.8 + (i % 3) * 1.45;
+      const middle = origin.clone().addScaledVector(dir, length * 0.5);
+      const rotation = Math.atan2(dir.x, dir.z);
+      const transform = (w: number, h: number, l: number, y: number) =>
+        new T.Matrix4()
+          .makeRotationY(rotation)
+          .scale(vec(w, h, l))
+          .setPosition(middle.x, y, middle.z);
+      decks.push(transform(1.15, 0.24, length, 0.64));
+      piles.push(transform(0.85, 0.55, length * 0.78, 1));
+    }
+    for (const [matrices, mat] of [
+      [decks, pierDeck],
+      [piles, pierRoof],
+    ] as const) {
+      const piers = new T.InstancedMesh(
+        new T.BoxGeometry(),
+        mat,
+        matrices.length,
+      );
+      matrices.forEach((matrix, i) => piers.setMatrixAt(i, matrix));
+      this.scene.add(piers);
+    }
     const mist = document.createElement("canvas");
     mist.width = mist.height = 64;
     const c = mist.getContext("2d")!,
@@ -314,7 +382,9 @@ export class World {
     this.rig.add(this.particles);
     // Store bounded color values before bloom. Invalid HDR samples would
     // otherwise spread across the frame through its successive blur passes.
-    const sceneColor = new T.WebGLRenderTarget(1, 1, { type: T.UnsignedByteType });
+    const sceneColor = new T.WebGLRenderTarget(1, 1, {
+      type: T.UnsignedByteType,
+    });
     this.composer = new EffectComposer(r, sceneColor);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
     this.bloom = new UnrealBloomPass(new T.Vector2(1, 1), 0.24, 0.45, 0.82);
@@ -346,7 +416,10 @@ export class World {
     this.camera.updateProjectionMatrix();
     this.renderer.shadowMap.enabled = this.quality;
     // Resizing clears the drawing buffer even when the flight clock is paused.
-    if (this.cameraReady) this.renderFrame();
+    if (this.cameraReady) {
+      this.updateLandmark();
+      this.renderFrame();
+    }
   }
   async load() {
     const draco = new DRACOLoader().setDecoderPath("/assets/draco/");
@@ -356,7 +429,21 @@ export class World {
     ]);
     draco.dispose();
     this.library = g.scene;
-    for (const [id, , lon, lat] of marks) {
+    const scale: Record<string, number> = {
+      grace: 1.85,
+      ferry: 1.8,
+      chase: 1.55,
+      cityhall: 1.8,
+      conservatory: 1.7,
+      windmill: 1.85,
+      ladies: 1.55,
+      alcatraz: 1.55,
+      coit: 1.5,
+      oracle: 1.55,
+      palace: 1.65,
+      altaplaza: 1.25,
+    };
+    for (const [id, name, lon, lat] of marks) {
       const o = this.clone(id);
       o.position.copy(geo(lon, lat));
       o.position.y = ["goldengate", "baybridge"].includes(id)
@@ -366,7 +453,17 @@ export class World {
           : ground(o.position.x, o.position.z);
       if (id === "goldengate") o.rotation.y = -0.13;
       if (id === "baybridge") o.rotation.y = -0.95;
+      o.scale.setScalar(scale[id] ?? 1);
       this.scene.add(o);
+      const bounds = new T.Box3().setFromObject(o),
+        anchor = bounds.getCenter(new T.Vector3());
+      anchor.y = bounds.max.y;
+      if (id === "ferry") anchor.copy(o.localToWorld(vec(0, 6.5, 0)));
+      if (id === "grace") anchor.copy(o.localToWorld(vec(1.95, 3.8, -0.9)));
+      if (id === "windmill") anchor.copy(o.localToWorld(vec(0, 2.45, 0.7)));
+      if (id === "goldengate" || id === "baybridge")
+        anchor.copy(o.localToWorld(vec(0, 16, 19)));
+      this.sites.push({ name, anchor, bounds });
     }
     const sled = this.clone("sleigh");
     this.sled.add(sled);
@@ -422,18 +519,73 @@ export class World {
     return copy;
   }
   city(data: { buildings: number[][]; streets: number[][] }) {
+    const tiles = new Map<string, number[][]>();
+    for (const footprint of data.buildings) {
+      const key =
+        Math.floor(footprint[1] / 400) + "," + Math.floor(footprint[2] / 400);
+      const batch = tiles.get(key);
+      if (batch) batch.push(footprint);
+      else tiles.set(key, [footprint]);
+    }
+    for (const batch of tiles.values()) this.cityBlock(batch);
+    const roads = [];
+    for (const s of data.streets) {
+      for (let i = 0; i < s.length - 2; i += 2) {
+        for (const j of [i, i + 2])
+          roads.push(
+            s[j] / 10,
+            ground(s[j] / 10, s[j + 1] / 10) + 0.07,
+            s[j + 1] / 10,
+          );
+      }
+    }
+    const lines = new T.BufferGeometry();
+    lines.setAttribute("position", new T.Float32BufferAttribute(roads, 3));
+    this.scene.add(
+      new T.LineSegments(
+        lines,
+        new T.LineBasicMaterial({
+          color: "#c09f96",
+          transparent: true,
+          opacity: 0.6,
+        }),
+      ),
+    );
+  }
+  private cityBlock(buildings: number[][]) {
     const pos: number[] = [],
       colors: number[] = [],
       win: number[] = [];
-    const palette = ["#807b99", "#8f85a1", "#777b93", "#ac94a4", "#9b8b9a"];
+    const palette = [
+      "#888d9a",
+      "#a99387",
+      "#778693",
+      "#b0a59a",
+      "#a3ada6",
+      "#c9ac99",
+    ];
     const instances: T.Matrix4[] = [],
       blocks: T.Matrix4[] = [],
       blockColors: T.Color[] = [];
-    for (const [h, ...points] of data.buildings) {
+    for (const [h, ...points] of buildings) {
       const ring: T.Vector2[] = [];
       for (let i = 0; i < points.length - 2; i += 2)
         ring.push(new T.Vector2(points[i] / 10, points[i + 1] / 10));
       if (ring.length < 3) continue;
+      const center = new T.Box2()
+        .setFromPoints(ring)
+        .getCenter(new T.Vector2());
+      // Keep the detailed landmark mesh visible where the OSM dataset also has its shell.
+      if (
+        this.sites.some(
+          ({ bounds }) =>
+            center.x >= bounds.min.x - 0.22 &&
+            center.x <= bounds.max.x + 0.22 &&
+            center.y >= bounds.min.z - 0.22 &&
+            center.y <= bounds.max.z + 0.22,
+        )
+      )
+        continue;
       const base = ground(ring[0].x, ring[0].y),
         top = base + Math.max(0.55, h * 0.043),
         color = new T.Color(palette[Math.floor(rnd() * palette.length)]);
@@ -493,15 +645,18 @@ export class World {
             [b, 0.6],
           ] as const)
             vertex(v, y);
-        if (i % 2 === 0 && h > 15) {
-          for (let y = base + 0.5; y < top; y += 0.75)
-            win.push((a.x + b.x) / 2, y, (a.y + b.y) / 2);
+        if (i % 2 === 0) {
+          const width = a.distanceTo(b);
+          const count = Math.min(8, Math.floor(width / 0.48));
+          for (let j = 0; j < count; j++) {
+            const u = (j + 0.5) / count;
+            for (let y = base + 0.35; y < top - 0.08; y += 0.69)
+              if (rnd() > 0.38)
+                win.push(a.x + (b.x - a.x) * u, y, a.y + (b.y - a.y) * u);
+          }
         }
       }
       if (h > 20) {
-        const center = new T.Box2()
-          .setFromPoints(ring)
-          .getCenter(new T.Vector2());
         instances.push(
           new T.Matrix4()
             .makeScale(0.42, 0.34, 0.6)
@@ -539,31 +694,15 @@ export class World {
     const lod = new T.LOD();
     lod.addLevel(roofs, 0);
     lod.addLevel(new T.Group(), 350);
-    this.scene.add(lod);
-    this.dots(win, "#ffcd83", 0.15);
-    const roads = [];
-    for (const s of data.streets) {
-      for (let i = 0; i < s.length - 2; i += 2) {
-        for (const j of [i, i + 2])
-          roads.push(
-            s[j] / 10,
-            ground(s[j] / 10, s[j + 1] / 10) + 0.07,
-            s[j + 1] / 10,
-          );
-      }
+    if (instances.length) {
+      const center = new T.Box3()
+        .setFromObject(roofs)
+        .getCenter(new T.Vector3());
+      lod.position.copy(center);
+      roofs.position.sub(center);
+      this.scene.add(lod);
     }
-    const lines = new T.BufferGeometry();
-    lines.setAttribute("position", new T.Float32BufferAttribute(roads, 3));
-    this.scene.add(
-      new T.LineSegments(
-        lines,
-        new T.LineBasicMaterial({
-          color: "#c09f96",
-          transparent: true,
-          opacity: 0.6,
-        }),
-      ),
-    );
+    this.dots(win, "#ffcd83", 0.15);
   }
   reset(seed: number) {
     const rng = random(seed);
@@ -575,12 +714,12 @@ export class World {
       [-122.457, 37.812],
       [-122.426, 37.826],
       [-122.407, 37.804],
-      [-122.395, 37.792],
+      [-122.3968, 37.793],
       [-122.374, 37.802],
       [-122.389, 37.778],
-      [-122.3871, 37.7672],
+      [-122.3843, 37.767],
       [-122.406, 37.779],
-      [-122.4125, 37.7927],
+      [-122.4104, 37.793],
       [-122.4367, 37.7922],
       [-122.4199, 37.7801],
       [-122.428, 37.774],
@@ -633,7 +772,7 @@ export class World {
       .clone()
       .addScaledVector(dir, -9)
       .addScaledVector(side, 2.4 - x * 0.17)
-      .add(vec(0, 3.8, 0));
+      .add(vec(0, 4.75, 0));
     if (!this.cameraReady) this.camera.position.copy(cam);
     else this.camera.position.lerp(cam, 0.19);
     this.cameraReady = true;
@@ -641,7 +780,7 @@ export class World {
       p
         .clone()
         .addScaledVector(dir, 6)
-        .add(vec(0, 0.1, 0)),
+        .add(vec(0, -1.15, 0)),
     );
     this.camera.fov = T.MathUtils.lerp(
       this.camera.fov,
@@ -652,16 +791,40 @@ export class World {
     (this.scene.fog as T.FogExp2).density = storm ? 0.028 : 0.0028;
     for (const [i, s] of this.fog.entries())
       s.position.y = 3.4 + 1.5 * Math.sin(i + t * 0.18);
-    let nearest = 18;
-    for (const [, label, lon, lat] of marks) {
-      const q = geo(lon, lat);
-      const distance = Math.hypot(q.x - p.x, q.z - p.z);
-      if (distance < nearest) {
-        nearest = distance;
-        this.landmark = label;
-      }
-    }
+    this.updateLandmark();
     this.renderFrame();
+  }
+  private updateLandmark() {
+    this.camera.updateMatrixWorld();
+    let winner: (typeof this.sites)[number] | undefined;
+    let best = 72;
+    for (const site of this.sites) {
+      const distance = site.anchor.distanceTo(this.rig.position);
+      const score = distance * (site.name === this.activeSite ? 0.84 : 1);
+      if (score >= best) continue;
+      const p = this.projected.copy(site.anchor).project(this.camera);
+      if (
+        p.z < 0 ||
+        p.z >= 1 ||
+        Math.abs(p.x) > 0.78 ||
+        p.y < -0.82 ||
+        p.y > 0.66
+      )
+        continue;
+      winner = site;
+      best = score;
+    }
+    this.landmarkPin.hidden = !winner;
+    if (!winner) {
+      this.activeSite = "";
+      return;
+    }
+    const p = this.projected.copy(winner.anchor).project(this.camera);
+    this.landmarkPin.style.left = (p.x * 0.5 + 0.5) * 100 + "%";
+    this.landmarkPin.style.top = (0.5 - p.y * 0.5) * 100 + "%";
+    if (this.activeSite !== winner.name)
+      this.landmarkPin.textContent = winner.name;
+    this.activeSite = winner.name;
   }
   private renderFrame() {
     if (this.quality) this.composer.render();

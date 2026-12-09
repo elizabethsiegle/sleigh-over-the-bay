@@ -12,6 +12,7 @@ const tx = (lon) => Math.floor(((lon + 180) / 360) * n),
     Math.floor(
       ((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * n,
     );
+let smallFootprints = 0;
 const buildings = [],
   streets = [];
 for (let x = tx(-122.516); x <= tx(-122.386); x++)
@@ -29,31 +30,45 @@ for (let x = tx(-122.516); x <= tx(-122.386); x++)
       for (let i = 0; i < layer.length; i++) {
         const f = layer.feature(i),
           h = Number(f.properties.render_height) || 8;
-        if (kind === "building" && h < 24 && i % 3 !== 0) continue;
+
         if (
           kind === "transportation" &&
-          !["primary", "secondary", "tertiary", "motorway"].includes(
-            String(f.properties.class),
-          )
+          ![
+            "primary",
+            "secondary",
+            "tertiary",
+            "motorway",
+            "minor",
+            "residential",
+          ].includes(String(f.properties.class))
         )
           continue;
-        const ring = f.loadGeometry()[0];
-        if (!ring || ring.length < 2) continue;
-        const coords = ring.flatMap((p) => {
-          const lon = ((x + p.x / layer.extent) / n) * 360 - 180,
-            lat =
-              (Math.atan(
-                Math.sinh(Math.PI * (1 - (2 * (y + p.y / layer.extent)) / n)),
-              ) *
-                180) /
-              Math.PI;
-          return [
-            Math.round((lon + 122.45) * 31400),
-            Math.round((37.79 - lat) * 40000),
-          ];
-        });
-        if (kind === "building") buildings.push([Math.round(h), ...coords]);
-        else streets.push(coords);
+        for (const ring of f.loadGeometry()) {
+          if (kind === "building") {
+            // The tile groups many separate footprints into a single multipolygon.
+            // Exterior rings wind clockwise in tile coordinates (y points down).
+            let area = 0;
+            for (let j = 1; j < ring.length; j++)
+              area += ring[j - 1].x * ring[j].y - ring[j].x * ring[j - 1].y;
+            if (area <= 0 || (h < 18 && smallFootprints++ % 4 !== 0)) continue;
+          }
+          if (!ring || ring.length < 2) continue;
+          const coords = ring.flatMap((p) => {
+            const lon = ((x + p.x / layer.extent) / n) * 360 - 180,
+              lat =
+                (Math.atan(
+                  Math.sinh(Math.PI * (1 - (2 * (y + p.y / layer.extent)) / n)),
+                ) *
+                  180) /
+                Math.PI;
+            return [
+              Math.round((lon + 122.45) * 31400),
+              Math.round((37.79 - lat) * 40000),
+            ];
+          });
+          if (kind === "building") buildings.push([Math.round(h), ...coords]);
+          else streets.push(coords);
+        }
       }
     }
   }

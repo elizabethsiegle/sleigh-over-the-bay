@@ -257,17 +257,62 @@ cone(0, 7, 0, 2.7, 2.1, 14, "7a96ac", 16)
 ball(0, 14, 0, 2.1, 2.6, 2.1, "a4b9cf")
 cone(0, 17.8, 0, 2.1, 0, 4, green)
 ball(0, 20, 0, 0.4, 0.4, 0.4, gold)
+for i in range(13):
+    y = 1 + i * 0.97
+    radius = 2.7 - 0.6 * y / 14
+    cone(0, y, 0, radius + 0.025, radius + 0.025, 0.08, "b5d4db", 16)
+for i in range(16):
+    a = i * 2 * pi / 16
+    rod(
+        (2.7 * cos(a), 0, 2.7 * sin(a)),
+        (2.1 * cos(a), 14, 2.1 * sin(a)),
+        0.027,
+        "b9ccca",
+    )
 finish("salesforce")
 cone(0, 8, 0, 3.4, 0.04, 16, "e0c8b2", 4)
 box(0, 7, 0, 2.6, 4, 1.6, "cfc2bd")
 finish("pyramid")
 cone(0, 2.3, 0, 0.91, 0.72, 4.6, "ecd2b7")
 cone(0, 4.9, 0, 0.94, 0.88, 0.73, "e8cfb2")
+for i in range(12):
+    a = i * pi / 6
+    rod(
+        (0.88 * cos(a), 0.3, 0.88 * sin(a)),
+        (0.72 * cos(a), 4.4, 0.72 * sin(a)),
+        0.065,
+        "ead8be",
+    )
+    ball(0.90 * cos(a), 4.91, 0.90 * sin(a), 0.10, 0.22, 0.10, "536475")
+cone(0, 5.34, 0, 0.95, 0.89, 0.11, "efe0c9")
 finish("coit")
 box(0, 0.8, 0, 6, 1.6, 1.9, "c09f85")
 box(0, 2.9, 0, 1.1, 4.4, 1.1, "d3ba9c")
 ball(0, 4.45, 0.55, 0.37, 0.37, 0.06, snow)
 cone(0, 5.7, 0, 0.96, 0, 1.6, "486b72", 4)
+# Clock faces on four sides, arched waterfront arcade and projecting piers.
+for angle in range(4):
+    a = angle * pi / 2
+
+    def dial(dx, y, out):
+        return (out * sin(a) + dx * cos(a), y, out * cos(a) - dx * sin(a))
+
+    face = ball(*dial(0, 4.45, 0.575), 0.42, 0.42, 0.055, "f8deb0")
+    face.rotation_euler.z = -a
+    for hour in range(12):
+        h = hour * pi / 6
+        ball(
+            *dial(0.32 * sin(h), 4.45 + 0.32 * cos(h), 0.65), 0.032, 0.032, 0.032, dark
+        )
+    rod(dial(0, 4.45, 0.67), dial(0.17, 4.64, 0.67), 0.035, dark)
+    rod(dial(0, 4.45, 0.67), dial(-0.22, 4.50, 0.67), 0.025, dark)
+for i in range(13):
+    x = (i - 6) * 0.43
+    for z in [-0.96, 0.96]:
+        box(x, 0.63, z, 0.26, 0.64, 0.045, "65798a")
+        ball(x, 0.95, z, 0.13, 0.16, 0.035, "65798a")
+for x in [-2, 0, 2]:
+    box(x, 0.1, -2.65, 0.72, 0.19, 3.6, "a17e67")
 finish("ferry")
 for a in range(3):
     x = 1.35 * cos(a * 2 * pi / 3)
@@ -283,6 +328,13 @@ ball(0, 2.65, 0, 2.4, 0.88, 2.4, "bb865f")
 finish("palace")
 box(0, 1, 0, 6, 2, 2, "d7bfab")
 cone(2, 2.1, 0, 0.35, 0.25, 4.2, snow)
+for i in range(12):
+    for y in [0.6, 1.2, 1.7]:
+        box(-2.75 + i * 0.5, y, 1.01, 0.23, 0.27, 0.045, "596670")
+cone(2, 4.29, 0, 0.39, 0.39, 0.28, "657888")
+cone(2, 4.56, 0, 0.46, 0, 0.28, dark)
+box(-1.3, 1.95, 0, 1.15, 1.5, 1.2, "ba9881")
+box(1.6, 0.45, -1.65, 2.2, 0.9, 1.1, "bf9d83")
 finish("alcatraz")
 cone(0, 0.4, 0, 3.6, 4.3, 0.8, "a87267", 8)
 cone(0, 0.84, 0, 3.4, 3.4, 0.08, green, 8)
@@ -292,6 +344,16 @@ for i in range(6):
     box(x, 0.6, 0, 1.1, 1.2, 1.2, [blue, "dea79b", green][i % 3])
     cone(x, 1.55, 0, 0.88, 0, 0.7, dark, 4)
     box(x, 0.77, 0.6, 0.37, 0.46, 0.08, snow)
+for i in range(6):
+    x = i * 1.25
+    for z in [-0.62, 0.62]:
+        box(x - 0.29, 0.65, z, 0.30, 0.94, 0.20, "f3d5bb")
+        for y in [0.48, 0.86]:
+            box(x - 0.29, y, z * 1.19, 0.22, 0.24, 0.035, "738a96")
+        box(x + 0.21, 0.26, z, 0.25, 0.51, 0.035, "795951")
+        box(x, 1.2, z, 1.12, 0.08, 0.08, "ffddb7")
+        rod((x - 0.53, 1.22, z), (x, 1.80, z), 0.045, "f9e7cc")
+        rod((x, 1.80, z), (x + 0.53, 1.22, z), 0.045, "f9e7cc")
 finish("ladies")
 # Model coordinates use x east, z south and y up, as in the game.
 stone = "d4c4ae"
@@ -325,6 +387,18 @@ for z in [-0.9, 0.9]:
 ball(2.42, 1.85, 0, 0.055, 0.38, 0.38, "789fa9")
 for z in [-0.45, 0, 0.45]:
     ball(2.43, 0.45, z, 0.07, 0.46, 0.17, slate)
+# Tall lancets, rose-window tracery and projecting side buttresses.
+for i in range(8):
+    a = i * pi / 4
+    rod((2.49, 1.85, 0), (2.49, 1.85 + 0.33 * cos(a), 0.33 * sin(a)), 0.025, stone)
+for side in [-1, 1]:
+    for x in [-1.9, -1.2, -0.5, 0.2, 0.9]:
+        box(x, 1.15, side * 1.02, 0.30, 1.00, 0.055, "677b95")
+        cone(x, 1.76, side * 1.02, 0.20, 0, 0.30, "677b95", 4)
+        rod((x + 0.25, 0.14, side * 1.35), (x + 0.25, 1.9, side * 1.02), 0.095, stone)
+for x in [-2, -1, 0, 1]:
+    for side in [-1, 1]:
+        rod((x, 2.16, side * 0.78), (x, 2.65, 0), 0.07, slate)
 finish("grace")
 
 # Golden Gate Park is a long ribbon running east-west, with groves and lakes.
@@ -393,6 +467,20 @@ for y, h, w, d, c in [
     o = cone(0, y, 0, 1, 1, h, c, 36)
     o.scale = (w, d, 1)
 ball(0, 2.26, 0, 4.8, 0.42, 3.75, "ced6d7")
+for i in range(40):
+    a = i * 2 * pi / 40
+    rod(
+        (4.56 * cos(a), 0.05, 3.56 * sin(a)),
+        (4.61 * cos(a), 0.9, 3.61 * sin(a)),
+        0.047,
+        "d2dce3",
+    )
+for i in range(28):
+    a = i * 2 * pi / 28
+    box(4.68 * cos(a), 0.93, 3.68 * sin(a), 0.18, 0.09, 0.18, "ffcd76")
+box(0, 0.04, 4.9, 8, 0.1, 2.2, "cbbaa2")
+for i in range(6):
+    cypress(-3.6 + i * 1.4, 5.7, 0.1, 0.52)
 finish("chase")
 
 # Conservatory of Flowers, with its white glazed wings and lantern dome.
@@ -418,6 +506,33 @@ for i in range(4):
         0.16,
         "e8cea6",
     )
+for i in range(4):
+    a = pi * 0.18 + i * pi / 2
+    for j in range(5):
+        t = 0.75 + j * 0.28
+        rod(
+            (t * cos(a), 2.42 + t * sin(a), 0.76),
+            (t * cos(a) - 0.33 * sin(a), 2.42 + t * sin(a) + 0.33 * cos(a), 0.76),
+            0.032,
+            wood,
+        )
+    rod(
+        (0.75 * cos(a) - 0.33 * sin(a), 2.42 + 0.75 * sin(a) + 0.33 * cos(a), 0.76),
+        (1.90 * cos(a) - 0.33 * sin(a), 2.42 + 1.90 * sin(a) + 0.33 * cos(a), 0.76),
+        0.035,
+        wood,
+    )
+for i in range(4):
+    for j in range(9):
+        ball(
+            -1.9 + j * 0.45,
+            0.11,
+            1.45 + i * 0.37,
+            0.18,
+            0.13,
+            0.12,
+            [red, gold, "ef9ea8", "bb8dc5"][i],
+        )
 finish("windmill")
 
 # City Hall's stepped drum, dome, lantern and paired civic wings.
@@ -429,6 +544,23 @@ cone(0, 3.98, 0, 0.24, 0, 0.48, gold)
 for z in [-1.3, 1.3]:
     for x in [-1, -0.5, 0, 0.5, 1]:
         cone(x, 0.82, z, 0.12, 0.12, 1.5, stone)
+for i in range(12):
+    a = i * 2 * pi / 12
+    rod(
+        (1.14 * cos(a), 1.6, 1.14 * sin(a)),
+        (1.04 * cos(a), 2.48, 1.04 * sin(a)),
+        0.075,
+        "edddbb",
+    )
+    rod(
+        (1.15 * cos(a), 2.45, 1.15 * sin(a)),
+        (0.27 * cos(a), 3.45, 0.27 * sin(a)),
+        0.035,
+        "d7af6e",
+    )
+for i in range(13):
+    for z in [-1.26, 1.26]:
+        box(-3 + i * 0.5, 0.70, z, 0.24, 0.48, 0.034, "697f86")
 finish("cityhall")
 
 out = os.path.abspath("public/assets/flight.glb")

@@ -57,7 +57,6 @@ export class Flight {
   private accumulator = 0;
   private last = 0;
   private speed = 12;
-  private look = "";
   private warningGeo = new T.RingGeometry(0.94, 1, 32);
   private warningMat = new T.MeshBasicMaterial({
     color: "#ffab7a",
@@ -114,8 +113,6 @@ export class Flight {
     this.inputs = [];
     this.hp = 3;
     this.boss = 3600;
-    this.look = "";
-    this.world.landmark = "Ocean Beach";
     this.world.reset(seed);
     this.state = "play";
     this.running = true;
@@ -359,9 +356,5 @@ export class Flight {
       this.speed,
       this.storm > this.frame,
     );
-    if (this.look !== this.world.landmark) {
-      this.look = this.world.landmark;
-      this.notify("Now passing · " + this.look);
-    }
   };
 }

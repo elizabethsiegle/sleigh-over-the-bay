@@ -672,3 +672,8 @@ footer a {
 #hazards li {display:flex;align-items:center;gap:8px;font-size:14px;color:#eddbcf;border-bottom:1px solid #3d2e3d;padding:3px 0;}
 #hazards img {object-fit:contain;flex:none;}
 @media (max-width:520px) {#hazards {grid-template-columns:1fr 1fr;} #hazards li {font-size:12px;} .kit-label small{flex-basis:100%;}}
+
+.landmark-pin { position:absolute; z-index:1; pointer-events:none; color:#fff5d9; background:#21182eea; border:1px solid #ebc183; border-radius:3px; padding:4px 7px; font:bold 12px/1.15 "Trebuchet MS",sans-serif; white-space:nowrap; transform:translate(-50%,calc(-100% - 16px)); }
+.landmark-pin::before,.landmark-pin::after { content:""; position:absolute; left:50%; background:#ffe3a0; }
+.landmark-pin::before { top:100%; width:1px; height:15px; }
+.landmark-pin::after { top:calc(100% + 13px); width:5px; height:5px; border-radius:50%; transform:translateX(-2px); }
