@@ -20,6 +20,15 @@ const marks: [string, string, number, number][] = [
   ["alcatraz", "Alcatraz", -122.423, 37.8267],
   ["palace", "Palace of Fine Arts", -122.448, 37.8029],
   ["oracle", "Oracle Park", -122.3893, 37.7786],
+  ["grace", "Grace Cathedral", -122.4135, 37.7920],
+  ["ggpark", "Golden Gate Park", -122.4826, 37.7694],
+  ["oceanbeach", "Ocean Beach", -122.5114, 37.7655],
+  ["landsend", "Lands End", -122.5054, 37.7881],
+  ["altaplaza", "Alta Plaza Park", -122.4377, 37.7912],
+  ["chase", "Chase Center", -122.3877, 37.7681],
+  ["conservatory", "Conservatory of Flowers", -122.4602, 37.7726],
+  ["windmill", "Dutch Windmill", -122.5094, 37.7705],
+  ["cityhall", "City Hall", -122.4193, 37.7793],
   ["ladies", "Painted Ladies", -122.4326, 37.7763],
 ];
 const hills = [
@@ -559,17 +568,26 @@ export class World {
   reset(seed: number) {
     const rng = random(seed);
     const nodes = [
-      [-122.501, 37.797],
+      [-122.5126, 37.7655],
+      [-122.5118, 37.7714],
+      [-122.5065, 37.7889],
       [-122.479, 37.818],
       [-122.457, 37.812],
       [-122.426, 37.826],
       [-122.407, 37.804],
       [-122.395, 37.792],
       [-122.374, 37.802],
-      [-122.39, 37.778],
+      [-122.389, 37.778],
+      [-122.3871, 37.7672],
+      [-122.406, 37.779],
+      [-122.4125, 37.7927],
+      [-122.4367, 37.7922],
+      [-122.4199, 37.7801],
       [-122.428, 37.774],
       [-122.454, 37.759],
-      [-122.501, 37.78],
+      [-122.4605, 37.7715],
+      [-122.4831, 37.7706],
+      [-122.5031, 37.7634],
     ];
     this.route = new T.CatmullRomCurve3(
       nodes.map(([x, y]) => geo(x + (rng() - 0.5) * 0.0016, y, 11 + rng() * 3)),
@@ -634,9 +652,14 @@ export class World {
     (this.scene.fog as T.FogExp2).density = storm ? 0.028 : 0.0028;
     for (const [i, s] of this.fog.entries())
       s.position.y = 3.4 + 1.5 * Math.sin(i + t * 0.18);
+    let nearest = 18;
     for (const [, label, lon, lat] of marks) {
       const q = geo(lon, lat);
-      if (Math.hypot(q.x - p.x, q.z - p.z) < 18) this.landmark = label;
+      const distance = Math.hypot(q.x - p.x, q.z - p.z);
+      if (distance < nearest) {
+        nearest = distance;
+        this.landmark = label;
+      }
     }
     this.renderFrame();
   }

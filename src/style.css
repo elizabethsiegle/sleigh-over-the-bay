@@ -665,3 +665,10 @@ footer a {
       center 40%;
   }
 }
+
+.kit-label { display:flex; align-items:center; flex-wrap:wrap; gap:9px; margin:18px 0 10px; font:bold 17px "Trebuchet MS",sans-serif; }
+.kit-label small {color:#c4bacc;font-size:13px;font-weight:normal;}
+#hazards {list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px 14px;margin:0;padding:0;}
+#hazards li {display:flex;align-items:center;gap:8px;font-size:14px;color:#eddbcf;border-bottom:1px solid #3d2e3d;padding:3px 0;}
+#hazards img {object-fit:contain;flex:none;}
+@media (max-width:520px) {#hazards {grid-template-columns:1fr 1fr;} #hazards li {font-size:12px;} .kit-label small{flex-basis:100%;}}

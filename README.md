@@ -31,13 +31,13 @@ Cookies earn 100 points times the active multiplier. Cocoa protects the sleigh f
 
 The title screen uses an original pixel-art illustration. The playable scene uses faceted 3D models, with procedural animation, a warm dusk sky, animated water, fog sprites, window lights, instanced rectangular buildings and a lower-detail roof level. High quality enables bloom and shadow mapping. Low quality caps pixel density and uses a single render pass. WebAudio generates the original bell melody and sound effects.
 
-Regenerate the 28 named Blender models with Blender 5.3.1 from the repository root:
+Regenerate the 37 named Blender models with Blender 5.3.1 from the repository root:
 
 ```sh
 blender -b -P blender/build.py
 ```
 
-The script builds the characters, sleigh, hooves, hazards, pickups and eleven landmarks, then writes a single Draco-compressed library to public/assets/flight.glb. The GLB is approximately 451 KiB. The game clones and animates those models. Blender is only needed to regenerate them.
+The script builds the characters, sleigh, hooves, hazards, pickups and twenty landmarks, then writes a single Draco-compressed library to public/assets/flight.glb. The GLB is approximately 691 KiB. The game clones and animates those models. Blender is only needed to regenerate them. Run `node scripts/bake-kit.mjs` with Chrome installed to regenerate the ten hazard portraits from that same GLB.
 
 The compact map contains 952 sampled building footprints, available render heights and arterial street geometry from OpenStreetMap, delivered by OpenFreeMap in the OpenMapTiles schema. To regenerate, run `npm run bake` with curl and network access. The pipeline reads San Francisco vector tiles, quantizes local coordinates and writes public/assets/city.json. The game reads this file locally. Geography uses a local projection centered near the northern peninsula, compressed heights and simplified shorelines. The seeded spline varies around a geographically anchored loop. This is a stylized arcade interpretation. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). The baked city data carries that license. [OpenFreeMap](https://openfreemap.org/) provides the source tiles.
 

@@ -293,6 +293,144 @@ for i in range(6):
     cone(x, 1.55, 0, 0.88, 0, 0.7, dark, 4)
     box(x, 0.77, 0.6, 0.37, 0.46, 0.08, snow)
 finish("ladies")
+# Model coordinates use x east, z south and y up, as in the game.
+stone = "d4c4ae"
+slate = "596673"
+grass = "658053"
+
+
+def cypress(x, z, y=0, size=1):
+    rod((x, y, z), (x + 0.18 * size, y + 1.15 * size, z), 0.12 * size, wood)
+    ball(
+        x + 0.3 * size,
+        y + 1.32 * size,
+        z,
+        0.90 * size,
+        0.42 * size,
+        0.68 * size,
+        "416554",
+    )
+
+
+# Grace Cathedral's east-facing twin towers, rose window and nave.
+box(0, 1, 0, 4.8, 2, 2, stone)
+box(-0.1, 2.05, 0, 4.8, 0.32, 1.45, slate)
+for z in [-0.9, 0.9]:
+    box(1.95, 1.75, z, 0.85, 3.5, 0.85, stone)
+    for dz in [-0.22, 0, 0.22]:
+        box(2.39, 2.95, z + dz, 0.035, 0.65, 0.09, slate)
+    for dx in [-0.34, 0.34]:
+        for dz in [-0.34, 0.34]:
+            cone(1.95 + dx, 3.62, z + dz, 0.10, 0.025, 0.38, stone, 4)
+ball(2.42, 1.85, 0, 0.055, 0.38, 0.38, "789fa9")
+for z in [-0.45, 0, 0.45]:
+    ball(2.43, 0.45, z, 0.07, 0.46, 0.17, slate)
+finish("grace")
+
+# Golden Gate Park is a long ribbon running east-west, with groves and lakes.
+box(0, 0.07, 0, 145, 0.14, 24, grass)
+for i in range(72):
+    x = -69 + (i * 13.73) % 138
+    z = 9 * sin(i * 2.4)
+    cypress(x, z, 0.12, 0.7 + 0.35 * (i % 4))
+for x, z, rx, rz in [(-33, -3, 6, 1.8), (-55, 3, 3, 1.6), (22, 4, 5, 2.5)]:
+    ball(x, 0.18, z, rx, 0.08, rz, "688d96")
+for i in range(14):
+    x = -70 + i * 10
+    rod(
+        (x, 0.22, 4 * sin(i * 0.75)),
+        (x + 10, 0.22, 4 * sin((i + 1) * 0.75)),
+        0.22,
+        "ccb389",
+    )
+finish("ggpark")
+
+# Sand and surf on the Pacific side of the Great Highway.
+box(0, 0.09, 0, 5, 0.18, 69, "ddc599")
+for i in range(14):
+    z = -32 + i * 4.8
+    ball(-2.4 + 0.33 * sin(i), 0.12, z, 0.6, 0.08, 2.8, "d7ece6")
+    ball(1.75, 0.18, z, 0.85, 0.38, 2.1, "bcad85")
+finish("oceanbeach")
+
+for i in range(11):
+    x = i * 1.25 - 6
+    ball(x, 0.05, 1.4 * sin(i * 0.43), 2.1, 1.8 + 0.65 * sin(i), 2.6, "847765")
+    if i % 2 == 0:
+        cypress(x, 1.4 * sin(i * 0.43), 1.7, 1.1)
+for x, z in [(-5, -3), (-3, -4.1), (3, -3.4)]:
+    ball(x, 0.2, z, 1, 0.8, 0.65, slate)
+finish("landsend")
+
+# Pacific Heights terraces, southern stairway and tennis courts.
+for level in range(3):
+    box(
+        0,
+        0.25 + level * 0.5,
+        -level * 0.55,
+        9 - level * 0.8,
+        0.5,
+        7 - level * 1.8,
+        grass,
+    )
+for i in range(8):
+    box(0, 0.1 + i * 0.15, 3.8 - i * 0.35, 1.45, 0.2 + i * 0.12, 0.45, stone)
+for x in [-2.8, -0.8]:
+    box(x, 1.53, -1.2, 1.55, 0.06, 1.65, "57869b")
+    rod((x - 0.78, 1.64, -1.2), (x + 0.78, 1.64, -1.2), 0.035, snow)
+for x in [-3.5, 2.9]:
+    cypress(x, -2.1, 1.3, 0.9)
+finish("altaplaza")
+
+# Chase Center's oval shell with stacked silver bands and glazed concourse.
+for y, h, w, d, c in [
+    (0.4, 0.8, 4.6, 3.6, "729ba9"),
+    (1, 0.35, 5, 4, slate),
+    (1.45, 0.65, 5.2, 4.1, "c1d0d3"),
+    (1.9, 0.18, 5.18, 4.1, "7f99a3"),
+    (2.14, 0.3, 5.1, 4, "d5dfe0"),
+]:
+    o = cone(0, y, 0, 1, 1, h, c, 36)
+    o.scale = (w, d, 1)
+ball(0, 2.26, 0, 4.8, 0.42, 3.75, "ced6d7")
+finish("chase")
+
+# Conservatory of Flowers, with its white glazed wings and lantern dome.
+box(0, 0.36, 0, 5.6, 0.72, 1.6, "cfe5dc")
+for x in [-1.7, 1.7]:
+    ball(x, 0.69, 0, 1.27, 0.63, 0.87, "e1efe3")
+ball(0, 0.98, 0, 1.12, 1.14, 1.05, "e8eee4")
+for i in range(11):
+    box(-2.5 + i * 0.5, 0.43, 0.82, 0.055, 0.66, 0.045, snow)
+cone(0, 2.19, 0, 0.19, 0.15, 0.31, snow)
+cone(0, 2.47, 0, 0.22, 0, 0.28, slate)
+finish("conservatory")
+
+# Dutch Windmill at the west end of Golden Gate Park.
+cone(0, 1.25, 0, 0.9, 0.58, 2.5, "84674f", 12)
+cone(0, 2.64, 0, 0.72, 0.16, 0.6, slate)
+for i in range(4):
+    a = pi * 0.18 + i * pi / 2
+    rod((0, 2.42, 0.69), (2.05 * cos(a), 2.42 + 2.05 * sin(a), 0.69), 0.065, wood)
+    rod(
+        (0.88 * cos(a), 2.42 + 0.88 * sin(a), 0.69),
+        (1.92 * cos(a), 2.42 + 1.92 * sin(a), 0.69),
+        0.16,
+        "e8cea6",
+    )
+finish("windmill")
+
+# City Hall's stepped drum, dome, lantern and paired civic wings.
+box(0, 0.65, 0, 6.6, 1.3, 2.5, stone)
+cone(0, 1.65, 0, 1.26, 1.13, 1.05, stone, 16)
+ball(0, 2.2, 0, 1.22, 1.32, 1.22, "7c978a")
+cone(0, 3.58, 0, 0.27, 0.21, 0.44, stone)
+cone(0, 3.98, 0, 0.24, 0, 0.48, gold)
+for z in [-1.3, 1.3]:
+    for x in [-1, -0.5, 0, 0.5, 1]:
+        cone(x, 0.82, z, 0.12, 0.12, 1.5, stone)
+finish("cityhall")
+
 out = os.path.abspath("public/assets/flight.glb")
 bpy.ops.export_scene.gltf(
     filepath=out,

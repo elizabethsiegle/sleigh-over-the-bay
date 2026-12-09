@@ -2,17 +2,8 @@ import * as T from "three";
 import { World } from "./world";
 import { random, multiplier, distancePoints, closePoints } from "./rules";
 import { tone, music } from "./audio";
-const perils = [
-  "cane",
-  "ornament",
-  "snowman",
-  "grid",
-  "present",
-  "ginger",
-  "cake",
-  "dart",
-  "ice",
-];
+import { hazards } from "./hazards";
+const perils = Object.keys(hazards).filter(id => id !== "inflatable");
 const pickups = ["cookie", "cocoa", "mint", "yarn"];
 type Entity = {
   id: string;
@@ -25,6 +16,7 @@ type Entity = {
   phase: number;
   r: number;
   warning: T.Mesh;
+  groundWarning?: T.Mesh;
 };
 export type Result = {
   score: number;
@@ -130,10 +122,14 @@ export class Flight {
     this.hud(0, 3, 1);
   }
   clear() {
-    for (const e of this.entities) this.world.scene.remove(e.o, e.warning);
+    for (const e of this.entities) this.remove(e);
     this.entities = [];
     for (const b of this.bursts) this.world.scene.remove(b.o);
     this.bursts = [];
+  }
+  private remove(e: Entity) {
+    this.world.scene.remove(e.o, e.warning);
+    if (e.groundWarning) this.world.scene.remove(e.groundWarning);
   }
   pause(p: boolean) {
     this.running = !p;
@@ -148,11 +144,18 @@ export class Flight {
         : new T.Mesh(this.warningGeo, this.warningMat);
     const scale = id === "inflatable" ? 2 : 1;
     o.scale.setScalar(scale);
+    const groundWarning = id === "cake" ? warning.clone() : undefined;
+    if (groundWarning) {
+      groundWarning.rotation.x = -Math.PI / 2;
+      groundWarning.scale.setScalar(2);
+      this.world.scene.add(groundWarning);
+    }
     this.world.scene.add(o, warning);
     this.entities.push({
       id,
       o,
       warning,
+      groundWarning,
       d,
       x,
       y,
@@ -166,7 +169,7 @@ export class Flight {
     const f = this.frame;
     this.wave++;
     const d = this.d + this.speed * 3.2;
-    const id = perils[(this.wave - 1 + (this.seed % 9)) % 9];
+    const id = perils[(this.wave - 1 + (this.seed % perils.length)) % perils.length];
     const x = this.wave % 3 === 1 ? this.x : (this.rng() - 0.5) * 10,
       y = this.wave % 3 === 1 ? this.y : (this.rng() - 0.5) * 5;
     this.spawn(id, d, x, y);
@@ -243,10 +246,8 @@ export class Flight {
       e.warning.quaternion.copy(this.world.camera.quaternion);
       e.warning.scale.setScalar(e.r * 1.55);
       e.warning.visible = dz > 0;
-      if (e.id === "cake") {
-        e.warning.position.y = 0.85;
-        e.warning.rotation.set(-Math.PI / 2, 0, 0);
-        e.warning.scale.setScalar(2);
+      if (e.groundWarning) {
+        e.groundWarning.position.set(p.p.x, 0.85, p.p.z);
         if (f % 8 === 0) this.burst(e.o.position, 0.35);
       }
       if (
@@ -299,7 +300,7 @@ export class Flight {
         tone(610, 0.14);
       }
       if (e.id === "ornament") this.burst(e.o.position, 1.8);
-      this.world.scene.remove(e.o, e.warning);
+      this.remove(e);
       return false;
     });
     this.bursts = this.bursts.filter((b) => {

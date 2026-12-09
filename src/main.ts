@@ -1,5 +1,6 @@
 import "./style.css";
 import { icon, items, sprite } from "./icons";
+import { hazards } from "./hazards";
 import * as audio from "./audio";
 import type { Flight, Result } from "./flight";
 const $ = <E extends HTMLElement = HTMLElement>(id: string) =>
@@ -35,6 +36,14 @@ for (const [name, desc, color, rows, palette] of items) {
   t.innerHTML = "<strong>" + name + "</strong><small>" + desc + "</small>";
   d.append(t);
   $("kit").append(d);
+}
+for (const [model, name] of Object.entries(hazards)) {
+  const entry = document.createElement("li");
+  const picture = new Image(46, 46);
+  picture.src = "/assets/kit/" + model + ".webp";
+  picture.alt = "";
+  entry.append(picture, document.createTextNode(name));
+  $("hazards").append(entry);
 }
 const sound = () =>
   ($("sound").innerHTML =
