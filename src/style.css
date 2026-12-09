@@ -683,6 +683,8 @@ footer a {
   bottom: 0;
   z-index: 10;
   display: flex;
+  flex-wrap: wrap;
+  column-gap: clamp(.75rem, 3vw, 2rem);
   justify-content: center;
   padding-bottom: env(safe-area-inset-bottom, 0px);
   background: #191424;
