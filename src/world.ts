@@ -303,7 +303,10 @@ export class World {
       0.065,
     );
     this.rig.add(this.particles);
-    this.composer = new EffectComposer(r);
+    // Store bounded color values before bloom. Invalid HDR samples would
+    // otherwise spread across the frame through its successive blur passes.
+    const sceneColor = new T.WebGLRenderTarget(1, 1, { type: T.UnsignedByteType });
+    this.composer = new EffectComposer(r, sceneColor);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
     this.bloom = new UnrealBloomPass(new T.Vector2(1, 1), 0.24, 0.45, 0.82);
     this.composer.addPass(this.bloom);
